@@ -18,7 +18,8 @@ Sample container build files to facilitate installation, configuration, and envi
     * [Enabling archive log mode and/or force logging mode while creating the database](#enabling-archive-log-mode-andor-force-logging-mode-while-creating-the-database)
     * [Configuring TCPS connections for Oracle Database (Supported from version 19.3.0 onwards)](#configuring-tcps-connections-for-oracle-database-supported-from-version-1930-onwards)
     * [Running Oracle Database 26ai Free in a container](#running-oracle-database-26ai-free-in-a-container)
-    * [Running Oracle Database 21c Express Edition in a container](#running-oracle-database-21c-express-edition-in-a-container)
+    * [Running Oracle Database 21c/18c Express Edition in a container](#running-oracle-database-21c18c-express-edition-in-a-container)
+    * [Running Oracle Database 11gR2 Express Edition in a container](#running-oracle-database-11gr2-express-edition-in-a-container)
   * [Running Oracle True Cache in a container (Supported from version 26ai onwards)](#running-oracle-true-cache-in-a-container-supported-from-version-26ai-onwards)
     * [Setting up network for communication between Primary Database and True Cache container](#setting-up-network-for-communication-between-primary-database-and-true-cache-container)
     * [Running Oracle True Cache Enterprise Edition in a container](#running-oracle-true-cache-enterprise-edition-in-a-container)
@@ -40,32 +41,33 @@ This project offers sample Dockerfiles for:
 * Oracle Database 26ai (23.26.0) Enterprise Edition, Standard Edition 2 and Free
 * Oracle Database 21c (21.3.0) Enterprise Edition, Standard Edition 2 and Express Edition (XE)
 * Oracle Database 19c (19.3.0) Enterprise Edition and Standard Edition 2
-* Oracle Database 12c Release 2 (12.2.0.2) Enterprise Edition and Standard Edition 2
-* Oracle Database 12c Release 1 (12.1.0.2) Enterprise Edition and Standard Edition 2
+* Oracle Database 18c (18.4.0) Express Edition (XE)
+* Oracle Database 18c (18.3.0) Enterprise Edition and Standard Edition 2
+* Oracle Database 11g Release 2 (11.2.0.2) Express Edition (XE)
 
-To assist in building the images, you can use the [buildContainerImage.sh](dockerfiles/buildContainerImage.sh) script. See below for instructions and usage.
+To assist in building the images, you can use the [buildContainerImage.sh](containerfiles/buildContainerImage.sh) script. See below for instructions and usage.
 
 The `buildContainerImage.sh` script is just a utility shell script that performs MD5 checks and is an easy way for beginners to get started. Expert users are welcome to directly call `docker build` or `podman build` with their preferred set of parameters.
 
 ### Building Oracle Database container images
 
-**IMPORTANT:** You will have to provide the installation binaries of Oracle Database (except for Oracle Database 21c XE and 26ai Free) and put them into the `dockerfiles/<version>` folder.
+**IMPORTANT:** Put the installation binaries in `containerfiles/<version>`. Legacy `dockerfiles/` (12.1 / 12.2 and older) has been retired.
 You only need to provide the binaries for the edition you are going to install. The binaries can be downloaded from the [Oracle Technology Network](http://www.oracle.com/technetwork/database/enterprise-edition/downloads/index.html), make sure you use the linux link: *Linux x86-64*. The needed file is named *linuxx64_\<version\>_database.zip*.
 
-**Linux ARM64 Support:** Oracle Database 19c Enterprise Edition and 26ai Free Edition are now supported on ARM64 platforms. You will have to provide the installation binaries of [Oracle Database 19c](https://www.oracle.com/database/technologies/oracle19c-linux-arm64-downloads.html) and put them into the dockerfiles/19.3.0 folder. The needed file is named *LINUX.ARM64_1919000_db_home.zip*.
+**Linux ARM64 Support:** Oracle Database 19c Enterprise Edition and 26ai Free Edition are now supported on ARM64 platforms. You will have to provide the installation binaries of [Oracle Database 19c](https://www.oracle.com/database/technologies/oracle19c-linux-arm64-downloads.html) and put them into the `containerfiles/19.3.0` folder. The needed file is named *LINUX.ARM64_1919000_db_home.zip*.
 
 You also have to make sure to have internet connectivity for yum. Note that you must not uncompress the binaries. The script will handle that for you and fail if you uncompress them manually!
 
-Before you build the image make sure that you have provided the installation binaries and put them into the right folder. Once you have chosen which edition and version you want to build an image of, go into the **dockerfiles** folder and run the **buildContainerImage.sh** script:
+Before you build the image make sure that you have provided the installation binaries under `containerfiles/<version>`. Run **buildContainerImage.sh** from the `containerfiles` directory.
 
-    [oracle@localhost dockerfiles]$ ./buildContainerImage.sh -h
+    [oracle@localhost containerfiles]$ ./buildContainerImage.sh -h
 
     Usage: buildContainerImage.sh -v [version] -t [image_name:tag] [-e | -s | -x | -f] [-i] [-p] [-b] [-o] [container build option]
     Builds a container image for Oracle Database.
 
     Parameters:
        -v: version to build
-           Choose one of: 12.1.0.2  12.2.0.1  19.3.0  21.3.0 23.26.0
+           Choose one of: 19.3.0  21.3.0  23.26.0
        -t: image_name:tag for the generated docker image
        -e: creates image based on 'Enterprise Edition'
        -s: creates image based on 'Standard Edition 2'
@@ -90,7 +92,7 @@ Before you build the image make sure that you have provided the installation bin
 
 You may extend the image with your own Dockerfile and create the users and tablespaces that you may need.
 
-The character set for the database is set during database creation.
+The character set for the database is set during creating of the database. 11gR2 Express Edition supports only UTF-8.
 You can set the character set for the Standard Edition 2 and Enterprise Edition during the first run of your container and may keep separate folders containing different tablespaces with different character sets.
 
 #### Including the backup module RPM during image build
@@ -126,7 +128,7 @@ Option 2: Download from a web URL that does not require authentication:
       -t oracle/database:19.3.0-ee \
       -o '--build-arg BACKUP_MODULE_URL=<backup-module-rpm-url>'
 
-Option 3: Install from a local file system location. Place the RPM under the selected version directory and pass its relative path using `BACKUP_MODULE_LOCAL_FILE`. For example, if the RPM is stored as `dockerfiles/23.26.0/backup-modules/bck2cloud.rpm`:
+Option 3: Install from a local file system location. Place the RPM under the selected version directory and pass its relative path using `BACKUP_MODULE_LOCAL_FILE`. For example, if the RPM is stored as `containerfiles/23.26.0/backup-modules/bck2cloud.rpm`:
 
     ./buildContainerImage.sh \
       -v 23.26.0 \
@@ -149,15 +151,19 @@ Patched container images can now be built by specifying the parameter -p. Downlo
 
 #### Building the container images using Podman
 
-Building Oracle Database container images using Podman is similar to Docker. Some additional environment variables are required to be set for proper functioning. The description is as follows:
+Building Oracle Database container images using Podman is similar to Docker. The build scripts automatically use Docker image format for Podman builds so that the `HEALTHCHECK` metadata is preserved. For rootless Linux builds, set the following environment variable:
 
-* `export BUILDAH_FORMAT=docker` (Required to support `HEALTHCHECK` specified in the Dockerfile)
 * `export BUILDAH_ISOLATION=chroot` (Required while building the container image in rootless mode)
 
-After setting these environment variables, the container image can be built using `buildContainerImage.sh` script as follows:
+After setting this environment variable, the container image can be built using `buildContainerImage.sh` script as follows:
 
     ./buildContainerImage.sh -e -v <version-to-build>
 
+RPM provenance is always recorded under `/usr/share/oracle/image-metadata/rpms`.
+Inspect it with:
+
+    podman run --rm --entrypoint /bin/sh IMAGE -c \
+      'ls -l /usr/share/oracle/image-metadata/rpms && cat /usr/share/oracle/image-metadata/rpms/*.txt'
 ### Running Oracle Database in a container
 
 #### Running Oracle Database Enterprise and Standard Edition 2 in a container
@@ -180,6 +186,7 @@ To run your Oracle Database image use the `podman run` command as follows:
     -e ENABLE_FORCE_LOGGING=true \
     -e ENABLE_TCPS=true \
     -e TRUE_CACHE=true \
+    -e TDE_ENABLED=true \
     -e TDE_WALLET_PWD=<your password for TDE wallet> \
     -e PRIMARY_DB_PWD_FILE=<Location of the primary database password file> \
     -e PRIMARY_DB_TDE_WALLET=<Location of the primary database TDE wallet> \
@@ -240,8 +247,11 @@ To run your Oracle Database image use the `podman run` command as follows:
        -e TRUE_CACHE:
                       To configure Oracle True Cache instance.
                       Supported from Oracle 26ai onwards.
+       -e TDE_ENABLED:
+                      Set to 'true' to configure TDE during Enterprise/SE2 database creation.
+                      Use together with TDE_WALLET_PWD or the tde_wallet_pwd Podman secret.
        -e TDE_WALLET_PWD:
-                      Password for TDE wallet to configure TDE.
+                      Password for the TDE wallet when TDE_ENABLED=true.
        -e PRIMARY_DB_PWD_FILE:
                       <Location of the primary database password file inside the True Cache container>  (Required if TRUE_CACHE=true)
        -e PRIMARY_DB_TDE_WALLET:
@@ -261,6 +271,9 @@ To run your Oracle Database image use the `podman run` command as follows:
        -v /opt/oracle/scripts/startup | /docker-entrypoint-initdb.d/startup
                       Optional: A volume with custom scripts to be run after database startup.
                       For further details see the "Running scripts after setup and on startup" section below.
+
+For rootless Podman volume permissions and storage configuration, see the
+[SingleInstance FAQ](FAQ.md#rootless-podman-bind-mount-startup-failures).
 
 Once the container has been started and the database created you can connect to it just like to any other database:
 
@@ -465,9 +478,9 @@ The ORACLE_SID for Oracle Database 26ai Free is always `FREE` and cannot be chan
 | `-p` | Map listener `1521`, OEM Express `5500`, and TCPS `2484` when TCPS is enabled | Map listener `1521`; OEM Express `5500` is exposed by the image | Maps host ports to container ports. | Optional, required for host access |
 | `--ulimit` | Recommended for Enterprise/SE2 database containers | Not shown in the Free example | Resource limits. Set according to Oracle Database documentation and host policy. | Recommended for Enterprise/SE2 |
 | `ORACLE_SID` | Supported; default is `ORCLCDB` | Do not set; Free always uses `FREE` | Oracle Database SID. | Optional for Enterprise/SE2, not used for Free |
-| `ORACLE_PDB` | Supported; default is `ORCLPDB1` | Do not set; Free uses `FREEPDB1` | Oracle Database PDB name. | Optional for Enterprise/SE2, not used for Free |
+| `ORACLE_PDB` | Supported; default is `ORCLPDB1` | Free uses `FREEPDB1`, including Free prebuilt images | Oracle Database PDB name. | Optional for Enterprise/SE2; not used for Free |
 | `ORACLE_PWD` | Supported; auto-generated if omitted | Supported; auto-generated if omitted | SYS, SYSTEM, and PDBADMIN password. Podman secrets can provide this through `oracle_pwd`. | Optional |
-| `ORACLE_CHARACTERSET` | Supported; default is `AL32UTF8` | Supported; default is `AL32UTF8` | Character set used when creating the database. | Optional |
+| `ORACLE_CHARACTERSET` | Supported; creation defaults to `AL32UTF8` | Creation defaults to `AL32UTF8`; Free prebuilt images retain the current character set if omitted | Character set used when creating the database or converting a Free prebuilt PDB. | Optional |
 | `INIT_SGA_SIZE` | Supported from 19.3 onward | Not shown in the Free example | Total SGA memory in MB used during first database creation. | Optional |
 | `INIT_PGA_SIZE` | Supported from 19.3 onward | Not shown in the Free example | Target aggregate PGA memory in MB used during first database creation. | Optional |
 | `INIT_CPU_COUNT` | Supported | Not shown in the Free example | Sets the `CPU_COUNT` initialization parameter. | Optional |
@@ -478,9 +491,10 @@ The ORACLE_SID for Oracle Database 26ai Free is always `FREE` and cannot be chan
 | `ENABLE_FORCE_LOGGING` | Supported from 26ai onward | Not shown in the Free example | Enables force logging during first database creation. | Optional |
 | `ENABLE_TCPS` | Supported from 19.3 onward | Not shown in the Free example | Enables TCPS listener endpoint on container port `2484`. | Optional |
 | `TCPS_CERTS_LOCATION` | Supported from 19.3 onward | Not shown in the Free example | In-container location of user-provided `cert.crt` and `client.key` files for TCPS. | Optional |
+| `TDE_ENABLED` | Supported for TDE wallet configuration | Not shown in the Free example | Enables TDE configuration during Enterprise/SE2 database creation. Set this to `true` together with `TDE_WALLET_PWD` (or the `tde_wallet_pwd` Podman secret). | Conditional for TDE |
 | `CONFIGURE_TDE` | Not shown in the Enterprise/SE2 example | Supported from 26ai onward | Enables TDE configuration for Free image database creation. | Optional |
 | `ENCRYPT_TABLESPACES` | Not shown in the Enterprise/SE2 example | Supported | Tablespace encryption list. Leave empty for user tablespace only, set `ALL`, or use entries such as `SYSTEM:true,SYSAUX:false`. | Optional |
-| `TDE_WALLET_PWD` | Supported for TDE wallet configuration | Not shown in the Free example | Password for TDE wallet configuration. Can also be provided through the `tde_wallet_pwd` Podman secret. | Conditional for TDE |
+| `TDE_WALLET_PWD` | Used when `TDE_ENABLED=true` | Not shown in the Free example | Password for TDE wallet configuration. Can also be provided through the `tde_wallet_pwd` Podman secret. | Conditional for TDE |
 | `TRUE_CACHE` | Supported from 26ai onward when running a True Cache container | Use the True Cache extension image flow for Free True Cache | Marks the container as a True Cache host. For complete primary plus True Cache Podman setup, use `extensions/truecache/README.md`. | Conditional for True Cache |
 | `PRIMARY_DB_CONN_STR` | Required when `TRUE_CACHE=true` | Required in Free True Cache extension flow | Primary database connection string in `<HOST>:<PORT>/<SERVICE_NAME>` format. | Conditional for True Cache |
 | `PRIMARY_DB_NAME` | Optional when the primary DB_NAME differs from the service name | Optional when the primary DB_NAME differs from the service name | Primary source DB_NAME override. | Optional |
@@ -491,9 +505,9 @@ The ORACLE_SID for Oracle Database 26ai Free is always `FREE` and cannot be chan
 | `-v /opt/oracle/scripts/startup` or `-v /docker-entrypoint-initdb.d/startup` | Supported | Supported | Mounts custom scripts to run after database startup. | Optional |
 | `-v /opt/oracle/scripts/setup` or `-v /docker-entrypoint-initdb.d/setup` | Supported | Supported | Mounts custom scripts to run after database setup. | Optional |
 
-#### Running Oracle Database 21c Express Edition in a container
+#### Running Oracle Database 21c/18c Express Edition in a container
 
-To run your Oracle Database 21c Express Edition container image use the `docker run` command as follows:
+To run your Oracle Database 21c, or 18c Express Edition container image use the `docker run` command as follows:
 
     docker run --name <container name> \
     -p <host port>:1521 -p <host port>:5500 \
@@ -537,6 +551,55 @@ On the first startup of the container a random password will be generated for th
 **Important Note:**
 The ORACLE_SID for Express Edition is always `XE` and cannot be changed, hence there is no ORACLE_SID parameter provided for the XE build.
 
+#### Running Oracle Database 11gR2 Express Edition in a container
+
+To run your Oracle Database Express Edition container image use the `docker run` command as follows:
+
+    docker run --name <container name> \
+    --shm-size=1g \
+    -p 1521:1521 -p 8080:8080 \
+    -e ORACLE_PWD=<your database passwords> \
+    -v [<host mount point>:]/u01/app/oracle/oradata \
+    oracle/database:11.2.0.2-xe
+
+    Parameters:
+       --name:        The name of the container (default: auto generated)
+       --shm-size:    Amount of Linux shared memory
+       -p:            The port mapping of the host port to the container port.
+                      Two ports are exposed: 1521 (Oracle Listener), 8080 (APEX)
+       -e ORACLE_PWD: The Oracle Database SYS, SYSTEM and PDBADMIN password (default: auto generated)
+
+       -v /u01/app/oracle/oradata
+                      The data volume to use for the database.
+                      Has to be writable by the Unix "oracle" (uid: 1000) user inside the container
+                      If omitted the database will not be persisted over container recreation.
+       -v /u01/app/oracle/scripts/startup | /docker-entrypoint-initdb.d/startup
+                      Optional: A volume with custom scripts to be run after database startup.
+                      For further details see the "Running scripts after setup and on startup" section below.
+       -v /u01/app/oracle/scripts/setup | /docker-entrypoint-initdb.d/setup
+                      Optional: A volume with custom scripts to be run after database setup.
+                      For further details see the "Running scripts after setup and on startup" section below.
+
+There are two ports that are exposed in this image:
+
+* 1521 which is the port to connect to the Oracle Database.
+* 8080 which is the port of Oracle Application Express (APEX).
+
+On the first startup of the container a random password will be generated for the database if not provided. You can find this password in the output line:
+
+    ORACLE PASSWORD FOR SYS AND SYSTEM:
+
+**Note:** The ORACLE_SID for Express Edition is always `XE` and cannot be changed, hence there is no ORACLE_SID parameter provided for the XE build.
+
+The password for those accounts can be changed via the `docker exec` command. **Note**, the container has to be running:
+
+    docker exec <container name> /u01/app/oracle/setPassword.sh <your password>
+
+Once the container has been started you can connect to it just like to any other database:
+
+    sqlplus sys/<your password>@//localhost:1521/XE as sysdba
+    sqlplus system/<your password>@//localhost:1521/XE
+
 ### Running Oracle True Cache in a container (Supported from version 26ai onwards)
 
 Oracle True Cache instance is an in-memory, consistent, and automatically managed cache for Oracle Database.
@@ -565,7 +628,7 @@ To containerize an on-premise database, please follow the steps mentioned below:
 
         cd $ORACLE_HOME && ./runInstaller -silent -createGoldImage -destinationLocation '<location to store the gold image>'
 
-* The gold image created in the step above will have the name like `db_home_2022-03-25_12-43-21PM.zip`. Copy this gold image to the `OracleDatabase/SingleInstance/dockerfiles/<version>` directory. The **version** would be the base version of the gold image, e.g. 19.3.0.
+* The gold image created in the step above will have the name like `db_home_2022-03-25_12-43-21PM.zip`. Copy this gold image to `OracleDatabase/SingleInstance/containerfiles/<version>`.
 * Create the container image using this gold image by the following sample command:
 
         ./buildContainerImage.sh -i -e -v 19.3.0 -t oracle/database:19-onprem -o '--build-arg INSTALL_FILE_1=db_home_2022-03-25_12-43-21PM.zip'
@@ -608,6 +671,7 @@ SQL scripts will be executed as sysdba, shell scripts will be executed as the cu
 recommended to prefix your scripts with a number. For example `01_users.sql`, `02_permissions.sql`, etc.
 
 **Note:** The startup scripts will also be executed after the first time database setup is complete.
+**Note:** For 11gR2 Express Edition only, use `/u01/app/oracle/scripts/` instead of `/opt/oracle/scripts/`.
 
 The example below mounts the local directory myScripts to `/opt/oracle/myScripts` which is then searched for custom startup scripts:
 

@@ -13,3 +13,11 @@ OracleDatabase/RAC/OracleDNSServer/containerfiles/latest/named.rfc1912.zones
 OracleDatabase/RAC/OracleDNSServer/containerfiles/latest/crDNS
 OracleDatabase/RAC/OracleDNSServer/containerfiles/internal-overlays
 OracleDatabase/RAC/OracleRACStorageServer/containerfiles/ol7
+
+
+# OraHub-only MAIN / 26.0.0 tracks; do not copy to public GitHub.
+OracleDatabase/SingleInstance/containerfiles/26.0.0
+OracleDatabase/SingleInstance/dockerfiles/26.0.0
+OracleDatabase/RAC/OracleRealApplicationClusters/containerfiles/26.0.0
+OracleDatabase/OracleConnectionManager/containerfiles/26.0.0
+OracleDatabase/GDD/containerfiles/26.0.0

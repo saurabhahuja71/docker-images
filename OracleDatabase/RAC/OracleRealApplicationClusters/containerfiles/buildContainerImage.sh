@@ -200,6 +200,7 @@ if [ "$PROXY_SETTINGS" != "" ]; then
   echo "Proxy settings were found and will be used during the build."
 fi
 
+
 # ############################# #
 # BUILDING THE BASE STAGE IMAGE #
 # ############################# #
@@ -209,7 +210,7 @@ if [ ${BASE_ONLY} -eq 1 ]; then
   # BUILD THE BASE STAGE IMAGE (replace all environment variables)
   "${CONTAINER_RUNTIME}" build --force-rm=true \
         --no-cache=true ${DOCKEROPS} ${PROXY_SETTINGS} --build-arg VERSION="${VERSION}" --target final \
-        -t "${IMAGE_NAME}" -f "${VERSION}"/Containerfile . || {
+        -t "${IMAGE_NAME}" -f "${VERSION}/Containerfile" . || {
     echo ""
     echo "ERROR: Base stage image was NOT successfully created."
     exit 1
@@ -227,7 +228,7 @@ echo "Building image '$IMAGE_NAME' ..."
 # BUILD THE IMAGE (replace all environment variables)
 BUILD_START=$(date '+%s')
 # shellcheck disable=SC2086
-"${CONTAINER_RUNTIME}" build --force-rm=true --no-cache=true ${DOCKEROPS} ${PROXY_SETTINGS} --build-arg VERSION="${VERSION}" --target final -t ${IMAGE_NAME} -f "${VERSION}"/Containerfile . || {
+"${CONTAINER_RUNTIME}" build --force-rm=true --no-cache=true ${DOCKEROPS} ${PROXY_SETTINGS} --build-arg VERSION="${VERSION}" --target final -t ${IMAGE_NAME} -f "${VERSION}/Containerfile" . || {
   echo "There was an error building the image."
   exit 1
 }

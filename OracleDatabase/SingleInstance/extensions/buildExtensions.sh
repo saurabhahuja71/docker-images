@@ -131,7 +131,7 @@ cd "$SCRIPT_DIR"
 if [[ "$EXTENSIONS" == *"patching"* ]]; then 
   if [ "$( (ls patching/patches/one_offs && ls patching/patches/release_update) | wc -l)" -gt 0 ]; then
     # BUILD THE LINUX BASE FOR REUSE
-    ../dockerfiles/buildContainerImage.sh -b -v "${VERSION}" -t "$BASE_IMAGE"-base
+    ../containerfiles/buildContainerImage.sh -b -v "${VERSION}" -t "$BASE_IMAGE"-base
   fi
 fi
 

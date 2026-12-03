@@ -24,6 +24,7 @@ checkContainerRuntime() {
 # Copyright (c) 2018-2025 Oracle and/or its affiliates.
 #
 # shellcheck disable=SC2154
+
 usage() {
   cat << EOF
 
@@ -114,6 +115,27 @@ PODMANOPS="${PODMANOPS} ${BASE_IMAGE_BUILD_ARGS}"
 # Go into version folder
 cd "$VERSION" || exit
 
+# Build from a temporary context populated with the internal DNS overlay.
+# The version directory itself remains GitHub-safe; these replacements exist
+# only for the internal build and are never written back to source.
+BUILD_CONTEXT="$(mktemp -d)"
+trap 'rm -rf "${BUILD_CONTEXT}"' EXIT
+cp -a ./. "${BUILD_CONTEXT}/"
+case "${VERSION}" in
+  19.3.0)
+    cp "${SCRIPT_DIR}/internal-overlays/dns/19.3.0/named.rfc1912.zones" "${BUILD_CONTEXT}/named.rfc1912.zones"
+    cp "${SCRIPT_DIR}/internal-overlays/dns/19.3.0/named.conf_wk1" "${BUILD_CONTEXT}/named.conf"
+    cp "${SCRIPT_DIR}/internal-overlays/dns/19.3.0/setupDNSServer.sh" "${BUILD_CONTEXT}/setupDNSServer.sh"
+    ;;
+  21.3.0)
+    cp "${SCRIPT_DIR}/internal-overlays/dns/21.3.0/named.rfc1912.zones" "${BUILD_CONTEXT}/named.rfc1912.zones"
+    ;;
+  latest)
+    cp "${SCRIPT_DIR}/internal-overlays/dns/latest/named.rfc1912.zones" "${BUILD_CONTEXT}/named.rfc1912.zones"
+    cp "${SCRIPT_DIR}/internal-overlays/dns/latest/named.conf" "${BUILD_CONTEXT}/named.conf"
+    ;;
+esac
+
 echo "=========================="
 echo "PODMAN info:"
 "${CONTAINER_RUNTIME}" info
@@ -151,7 +173,7 @@ BUILD_START=$(date +%s)
 
 if ! "${CONTAINER_RUNTIME}" build --force-rm=true --no-cache=true \
      $PODMANOPS $PROXY_SETTINGS \
-     -t "$IMAGE_NAME" -f Containerfile .; then
+     -t "$IMAGE_NAME" -f "${BUILD_CONTEXT}/Containerfile" "${BUILD_CONTEXT}"; then
   echo "There was an error building the image."
   exit 1
 fi

@@ -19,7 +19,7 @@ This extended image includes:
 
 ### Section 2: Build SIDB Container Image
 
-To build Oracle TrueCache on container, you need to download and build [Oracle 23ai Database image](../../README.md), please refer README.MD of Oracle Single Database available on Oracle OraHub repository.
+To build Oracle TrueCache on container, you need to download and build [Oracle 23ai Database image](../../README.md), please refer README.MD of Oracle Single Database available in the internal repository.
 
 **Note:** You just need to create the image as per the instructions given in README.MD but you will create the container as per the steps given in this document under [Deploy Containers for True Cache Setup](#deploy-containers-for-true-cache-setup) section.
 

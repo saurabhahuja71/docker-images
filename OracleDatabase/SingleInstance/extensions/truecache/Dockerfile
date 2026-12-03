@@ -1,5 +1,5 @@
-# hadolint global ignore=DL3006,DL3061
 # LICENSE UPL 1.0
+# hadolint global ignore=DL3006
 #
 # Copyright (c) 2024-2026 Oracle and/or its affiliates. All rights reserved.
 #

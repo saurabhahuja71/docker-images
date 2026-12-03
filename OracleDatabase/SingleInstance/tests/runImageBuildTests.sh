@@ -33,7 +33,7 @@ function checkError {
 }
 
 
-cd "../dockerfiles" || exit
+cd "../containerfiles" || exit
 
 ###################### TESTS 23.26.0 images ###########################
 
@@ -89,47 +89,6 @@ rm ./19.3.0/LINUX.X64_193000_db_home.zip
 ###################### END TESTS 19.3.0 images ###########################
 
 
-###################### TEST 12.2.0.1 EE ###########################
-
-# Copy binary file
-cp "$BIN_DIR/linuxx64_12201_database.zip" ./12.2.0.1/ || exit
-
-# Build 12.2.0.1 EE images
-./buildContainerImage.sh -e -v 12.2.0.1
-checkError "Build 12.2.0.1 EE image" $?
-
-###################### TEST 12.2.0.1 SE2 ###########################
-
-# Build 12.2.0.1 SE2 images
-./buildContainerImage.sh -s -v 12.2.0.1
-checkError "Build 12.2.0.1 SE2 image" $?
-
-rm ./12.2.0.1/*.zip
-
-###################### TEST 12.1.0.2 EE ###########################
-
-# Copy binary file
-cp "$BIN_DIR/linuxamd64_12102_database_1of2.zip" ./12.1.0.2/ || exit
-cp "$BIN_DIR/linuxamd64_12102_database_2of2.zip" ./12.1.0.2/ || exit
-
-# Build 12.1.0.2 EE images
-./buildContainerImage.sh -e -v 12.1.0.2
-checkError "Build 12.1.0.2 EE image" $?
-
-# Delete binary file
-rm ./12.1.0.2/*.zip
-
-###################### TEST 12.1.0.2 SE2 ###########################
-
-# Copy binary file
-cp "$BIN_DIR"/linuxamd64_12102_database_se2_*.zip ./12.1.0.2/ || exit
-
-# Build 12.1.0.2 SE2 images
-./buildContainerImage.sh -s -v 12.1.0.2
-checkError "Build 12.1.0.2 SE2 image" $?
-
-# Delete binary file
-rm ./12.1.0.2/*.zip
 
 ######################### END OF TESTS ############################
 

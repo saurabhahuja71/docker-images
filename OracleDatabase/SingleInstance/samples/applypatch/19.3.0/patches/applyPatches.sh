@@ -1,4 +1,5 @@
 #!/bin/bash
+# shellcheck disable=SC2164
 # LICENSE UPL 1.0
 #
 # Copyright (c) 1982-2024 Oracle and/or its affiliates. All rights reserved.
@@ -30,7 +31,7 @@ for file in `ls -d */`; do
    cd $file
    unzip -o *.zip
    cd */
-   opatch apply -silent
+   opatch apply -silent -invPtrLoc /etc/oraInst.loc
    return_code=$?
    if [ "$return_code" != "0" ]; then
       exit $return_code

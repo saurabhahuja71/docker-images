@@ -25,7 +25,7 @@ removes those copies after successful builds.
 
 ## Coverage
 
-The build and container runners cover EE and SE2 for 12.1.0.2, 12.2.0.1, 19.3.0,
+The build and container runners cover EE and SE2 for 19.3.0,
 21.3.0 and 23.26.0 (26ai), plus 21.3.0 XE and 23.26.0 Free.
 The new 21c and 26ai tests are startup smoke tests: they wait for the database readiness
 message in the container logs. They do not validate SQL queries or application behavior.
