@@ -15,7 +15,7 @@
 # -----------------------
 # Put all downloaded files in the same directory as this Containerfile
 # Run:
-#      $ podman build -t oracle/rac-dns-server:19.3.0.
+#      $ podman build -t oracle/rac-dns-server:latest.
 #
 # Pull base image
 # ---------------

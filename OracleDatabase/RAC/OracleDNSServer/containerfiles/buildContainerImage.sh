@@ -121,20 +121,8 @@ cd "$VERSION" || exit
 BUILD_CONTEXT="$(mktemp -d)"
 trap 'rm -rf "${BUILD_CONTEXT}"' EXIT
 cp -a ./. "${BUILD_CONTEXT}/"
-case "${VERSION}" in
-  19.3.0)
-    cp "${SCRIPT_DIR}/internal-overlays/dns/19.3.0/named.rfc1912.zones" "${BUILD_CONTEXT}/named.rfc1912.zones"
-    cp "${SCRIPT_DIR}/internal-overlays/dns/19.3.0/named.conf_wk1" "${BUILD_CONTEXT}/named.conf"
-    cp "${SCRIPT_DIR}/internal-overlays/dns/19.3.0/setupDNSServer.sh" "${BUILD_CONTEXT}/setupDNSServer.sh"
-    ;;
-  21.3.0)
-    cp "${SCRIPT_DIR}/internal-overlays/dns/21.3.0/named.rfc1912.zones" "${BUILD_CONTEXT}/named.rfc1912.zones"
-    ;;
-  latest)
-    cp "${SCRIPT_DIR}/internal-overlays/dns/latest/named.rfc1912.zones" "${BUILD_CONTEXT}/named.rfc1912.zones"
-    cp "${SCRIPT_DIR}/internal-overlays/dns/latest/named.conf" "${BUILD_CONTEXT}/named.conf"
-    ;;
-esac
+cp "${SCRIPT_DIR}/internal-overlays/dns/latest/named.rfc1912.zones" "${BUILD_CONTEXT}/named.rfc1912.zones"
+cp "${SCRIPT_DIR}/internal-overlays/dns/latest/named.conf" "${BUILD_CONTEXT}/named.conf"
 
 echo "=========================="
 echo "PODMAN info:"
