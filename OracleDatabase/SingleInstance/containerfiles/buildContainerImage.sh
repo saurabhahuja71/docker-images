@@ -62,6 +62,7 @@ function checkContainerRuntime() {
     }
 
   if "${CONTAINER_RUNTIME}" info | grep -i -q buildahversion; then
+    BUILD_FORMAT_OPTIONS=(--format=docker)
     checkPodmanVersion
   else
     checkDockerVersion
@@ -120,6 +121,7 @@ BASE_ONLY=0
 VERSION="$(find "$SCRIPT_ROOT" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' 2>/dev/null | grep -E '^[0-9]' | sort -V | tail -n 1)"
 SKIPMD5=0
 declare -a BUILD_OPTS
+declare -a BUILD_FORMAT_OPTIONS
 MIN_DOCKER_VERSION="17.09"
 MIN_PODMAN_VERSION="1.6.0"
 BUILD_FILE="Containerfile"
@@ -322,7 +324,7 @@ if [ ${BASE_ONLY} -eq 1 ]; then
   echo "Building base stage image '${IMAGE_NAME}' ..."
   # BUILD THE BASE STAGE IMAGE (replace all environment variables)
   "${CONTAINER_RUNTIME}" build --force-rm=true \
-        "${BUILD_OPTS[@]}" "${PROXY_SETTINGS[@]}" --target base \
+        "${BUILD_FORMAT_OPTIONS[@]}" "${BUILD_OPTS[@]}" "${PROXY_SETTINGS[@]}" --target base \
         -t "${IMAGE_NAME}" -f "${ACTIVE_BUILD_FILE}" . || {
     echo ""
     echo "ERROR: Base stage image was NOT successfully created."
@@ -341,7 +343,7 @@ echo "Building image '${IMAGE_NAME}' ..."
 # BUILD THE IMAGE (replace all environment variables)
 BUILD_START=$(date '+%s')
 "${CONTAINER_RUNTIME}" build --force-rm=true --no-cache=true \
-      "${BUILD_OPTS[@]}" "${PROXY_SETTINGS[@]}" --build-arg DB_EDITION="${EDITION}" \
+      "${BUILD_FORMAT_OPTIONS[@]}" "${BUILD_OPTS[@]}" "${PROXY_SETTINGS[@]}" --build-arg DB_EDITION="${EDITION}" \
       -t "${IMAGE_NAME}" -f "${ACTIVE_BUILD_FILE}" . || {
   echo ""
   echo "ERROR: Oracle Database container image was NOT successfully created."

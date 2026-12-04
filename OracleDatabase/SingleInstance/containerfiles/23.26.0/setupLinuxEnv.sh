@@ -9,7 +9,6 @@
 # 
 # DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS HEADER.
 
-set -e
 # 
 
 ## Use OCI yum repos on OCI instead of public yum
@@ -35,7 +34,7 @@ mkdir -p "$ORACLE_BASE"/oradata /home/oracle && \
 mkdir -p "$ORACLE_HOME" && \
 chmod ug+x "$ORACLE_BASE"/*.sh && \
 dnf update -y && \
-dnf install -y oraclelinux-developer-release-el8 && \
+dnf install -y oraclelinux-developer-release-el9 && \
 dnf -y install oracle-ai-database-preinstall-26ai openssl hostname file expect && \
 rm -rf /var/cache/yum && \
 ln -s "$ORACLE_BASE"/"$PWD_FILE" /home/oracle/ && \

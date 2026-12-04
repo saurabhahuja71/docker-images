@@ -19,7 +19,7 @@
 #
 # Pull base image
 # ---------------
-FROM oraclelinux:8 as base
+FROM oraclelinux:9 as base
 ARG OCI_REGION
 
 # Labels
