@@ -23,7 +23,6 @@ Builds a Podman Image for Oracle Database.
 Parameters:
    -v: version to build
        Choose "latest" version for Podman host machines
-       Choose "ol7" version for legacy hosts
    -o: passes on Podman build option
 
 #############################
@@ -70,7 +69,7 @@ done
 # Oracle Database Image Name
 IMAGE_NAME="oracle/rac-storage-server:$VERSION"
 checkContainerRuntime
-if [[ "${VERSION}" == ol7* ]]; then BASE_IMAGE_DEFAULT="oraclelinux:7-slim"; else BASE_IMAGE_DEFAULT="oraclelinux:8"; fi
+BASE_IMAGE_DEFAULT="oraclelinux:9"
 resolve_base_image_metadata "${VERSION}" "${BASE_IMAGE_DEFAULT}" "${DOCKEROPS}"
 DOCKEROPS="${DOCKEROPS} ${BASE_IMAGE_BUILD_ARGS}"
 # Go into version folder

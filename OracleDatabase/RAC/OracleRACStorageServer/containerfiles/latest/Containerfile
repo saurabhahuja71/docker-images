@@ -17,8 +17,8 @@
 #
 # Pull base image
 # ---------------
-ARG BASE_IMAGE=oraclelinux:8
-ARG BASE_IMAGE_REF=oraclelinux:8
+ARG BASE_IMAGE=oraclelinux:9
+ARG BASE_IMAGE_REF=oraclelinux:9
 ARG BASE_IMAGE_DIGEST=unknown
 FROM $BASE_IMAGE
 ARG BASE_IMAGE
